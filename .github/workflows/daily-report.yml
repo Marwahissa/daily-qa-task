@@ -1,0 +1,16 @@
+name: Daily QA Task Report
+
+# أضيفي هذين السطرين 👇👇👇
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+# باقي الكود يبقى كما هو 👇
+jobs:
+  generate-weekly-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+    ... (باقي الكود)
