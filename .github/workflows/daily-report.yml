@@ -1,16 +1,47 @@
 name: Daily QA Task Report
 
-# أضيفي هذين السطرين 👇👇👇
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ main, master ]
   workflow_dispatch:
 
-# باقي الكود يبقى كما هو 👇
 jobs:
   generate-weekly-report:
     runs-on: ubuntu-latest
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-    ... (باقي الكود)
+      
+      - name: Count tasks in each status
+        run: |
+          echo "# تقرير مهام الأسبوع - $(date '+%Y-%m-%d')" > weekly-report.md
+          echo "" >> weekly-report.md
+          echo "## 📊 إحصائيات المهام" >> weekly-report.md
+          echo "" >> weekly-report.md
+          
+          BACKLOG_COUNT=$(ls -1 tasks/backlog/ 2>/dev/null | wc -l)
+          PROGRESS_COUNT=$(ls -1 tasks/in-progress/ 2>/dev/null | wc -l)
+          DONE_COUNT=$(ls -1 tasks/done/ 2>/dev/null | wc -l)
+          
+          echo "| الحالة | العدد |" >> weekly-report.md
+          echo "|--------|-------|" >> weekly-report.md
+          echo "| 📋 قيد الانتظار (Backlog) | $BACKLOG_COUNT |" >> weekly-report.md
+          echo "| 🔄 قيد التنفيذ (In Progress) | $PROGRESS_COUNT |" >> weekly-report.md
+          echo "| ✅ منتهي (Done) | $DONE_COUNT |" >> weekly-report.md
+          
+          echo "" >> weekly-report.md
+          echo "## 📋 قائمة المهام" >> weekly-report.md
+          echo "" >> weekly-report.md
+          echo "### 🔄 قيد التنفيذ:" >> weekly-report.md
+          for file in tasks/in-progress/*; do
+            if [ -f "$file" ]; then
+              echo "- $(basename "$file" .md)" >> weekly-report.md
+            fi
+          done
+      
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-report
+          path: weekly-report.md
